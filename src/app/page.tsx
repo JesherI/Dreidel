@@ -74,10 +74,12 @@ export default function Home() {
     try {
       localStorage.setItem("initialAngle", String(angle));
     } catch {}
-    setRotation(angle);
-    const quadrant = Math.round((angle % 360) / 90) % 4;
-    const mapping = [0, 3, 2, 1];
-    setActiveIndex(mapping[quadrant]);
+    setTimeout(() => {
+      setRotation(angle);
+      const quadrant = Math.round((angle % 360) / 90) % 4;
+      const mapping = [0, 3, 2, 1];
+      setActiveIndex(mapping[quadrant]);
+    }, 0);
   }, [hydrated]);
 
   /* --------------------------------------------------------------------- */
