@@ -65,6 +65,21 @@ export default function Home() {
     localStorage.setItem("theme", theme);
   }, [theme]);
 
+  // Cara aleatoria al iniciar (solo cliente, sin mismatch de SSR)
+  useEffect(() => {
+    if (!hydrated) return;
+    const baseAngles = [0, 90, 180, 270];
+    const idx = Math.floor(Math.random() * baseAngles.length);
+    const angle = baseAngles[idx];
+    try {
+      localStorage.setItem("initialAngle", String(angle));
+    } catch {}
+    setRotation(angle);
+    const quadrant = Math.round((angle % 360) / 90) % 4;
+    const mapping = [0, 3, 2, 1];
+    setActiveIndex(mapping[quadrant]);
+  }, [hydrated]);
+
   /* --------------------------------------------------------------------- */
   /*  3️⃣  Lógica de giro (funciones memoizadas)                           */
   /* --------------------------------------------------------------------- */
@@ -232,8 +247,11 @@ export default function Home() {
             >
               {/* ---------- Cada cara del cubo ---------- */}
               {faces.map((face, i) => {
-                const visible =
-                  isSpinning || (activeIndex ?? -1) === i;
+                const mapping = [0, 3, 2, 1];
+                const angle = ((rotation % 360) + 360) % 360;
+                const quadrant = Math.round(angle / 90) % 4;
+                const currentIndex = mapping[quadrant];
+                const visible = isSpinning || (activeIndex ?? currentIndex) === i;
                 const transform = [
                   "translateZ(120px) scaleY(0.99) scaleX(0.99)",
                   "rotateY(90deg) translateZ(120px) scaleY(0.99) scaleX(0.99)",
